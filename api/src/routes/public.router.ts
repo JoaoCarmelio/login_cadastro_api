@@ -1,20 +1,7 @@
 import {Router} from 'express';
+import { createUserController, getAllUsersController,getUserByIdController, updateUserController, deleteUserController } from '../controllers/user.controller.ts';
 
-
-// dados temporarios - depois serão movidos 
-// usando uma interface para ter um contrato(padrão)
-let nextId = 1;
-
-interface IUser {
-    id: number;
-    name: string;
-    email: string;
-    password: string;
-}
-
-const users: IUser[] = [];
-
-const publicRouter = Router();
+export const publicRouter = Router();
 
 publicRouter.get('/statusHealth', (req, res) => {
     res.status(200).json({
@@ -23,34 +10,17 @@ publicRouter.get('/statusHealth', (req, res) => {
     })
 });
 
-publicRouter.get('/users', (req, res) => {
-    return res.status(200).json({users});
-})
+publicRouter.get('/users', getAllUsersController);
 
-publicRouter.post('/users',(req, res) => {
-   const {name, email, password} = req.body
+publicRouter.get('/user/:id', getUserByIdController);
 
-   if(!name || !email || !password) {
-    return res.status(400).json({
-        message: 'Campos são obrigatórios! Tente de novo!'
-    })
-   } 
+publicRouter.post('/user', createUserController);
 
-   const newUser: IUser = {
-    id: nextId++,
-    name,
-    email,
-    password
-   }
+publicRouter.put('/user/:id', updateUserController);
 
-   users.push(newUser);
-   
-   return res.status(201).json({
-    message: 'Usuário criado com sucesso!'
-   });
+publicRouter.delete('/user/:id', deleteUserController );
 
-   
 
-})
+
 
 export default publicRouter;
